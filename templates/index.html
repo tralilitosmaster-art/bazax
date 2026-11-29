@@ -59,12 +59,28 @@ nav{position:sticky;top:14px;z-index:100;margin:14px auto 0;width:min(1100px,92v
 @keyframes pageIn{from{opacity:0;transform:translateY(18px) scale(.985);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
 
 /* hero: the one orchestrated entrance */
-.hero{text-align:center;padding:2vh 0 5vh}
+.hero{position:relative;text-align:center;padding:2vh 0 5vh}
+.orbs{position:absolute;left:50%;top:-8vh;width:min(52vmin,420px);aspect-ratio:1;margin-left:calc(min(52vmin,420px)/-2);z-index:-1;pointer-events:none;translate:var(--ox,0px) var(--oy,0px);transition:translate .35s ease-out}
+.bub{position:absolute;border-radius:50%;aspect-ratio:1;background:radial-gradient(circle at 30% 26%,rgba(255,255,255,.42),rgba(255,255,255,.06) 45%,rgba(230,25,42,.24) 80%);border:1px solid rgba(255,255,255,.3);
+box-shadow:inset 0 6px 14px rgba(255,255,255,.32),inset 0 -10px 22px rgba(230,25,42,.42),0 14px 44px rgba(230,25,42,.32);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);
+translate:calc(var(--ox,0px)*var(--d,0)) calc(var(--oy,0px)*var(--d,0));animation:float var(--t,9s) ease-in-out var(--w,0s) infinite}
+.orb{inset:0;width:100%;border:1px solid rgba(255,255,255,.34);animation-duration:10s;
+box-shadow:inset 0 18px 40px rgba(255,255,255,.28),inset 0 -34px 60px rgba(230,25,42,.5),0 0 0 14px rgba(255,255,255,.035),0 0 120px 10px rgba(230,25,42,.38),0 50px 110px rgba(230,25,42,.4)}
+.orb::before{content:"";position:absolute;left:14%;top:7%;width:46%;height:24%;border-radius:50%;background:radial-gradient(ellipse,rgba(255,255,255,.5),transparent 70%);filter:blur(4px);transform:rotate(-24deg)}
+.orb::after{content:"";position:absolute;left:14%;right:14%;bottom:5%;height:22%;border-radius:50%;background:radial-gradient(ellipse,rgba(255,110,90,.6),transparent 70%);filter:blur(7px)}
+.orbit{position:absolute;inset:-13%;border-radius:50%;border:1px solid rgba(255,255,255,.15);animation:spin 26s linear infinite}
+.orbit .bub{width:9%;left:50%;top:0;margin:-4.5% 0 0 -4.5%;animation:none;translate:none}
+.s1{width:24%;left:-36%;top:14%;--d:1.8;--t:8s}.s2{width:15%;right:-32%;top:-6%;--d:2.4;--t:11s;--w:-3s}
+.s3{width:32%;right:-46%;bottom:4%;--d:1.4;--t:12s;--w:-5s}.s4{width:11%;left:-12%;bottom:-8%;--d:2.8;--t:7s;--w:-2s}.s5{width:8%;left:34%;top:-18%;--d:3;--t:9s;--w:-6s}
+@keyframes float{50%{transform:translateY(-18px) scale(1.03)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes sheen{0%,100%{background-position:100% 0}50%{background-position:0 0}}
 .hero>*{animation:rise .9s var(--ease) both;animation-delay:calc(var(--i)*110ms)}
 @keyframes rise{from{opacity:0;transform:translateY(26px);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
 .hero h1{font-size:clamp(2.6rem,8vw,5.6rem);font-weight:900;line-height:1.03;letter-spacing:-1.5px;margin-bottom:1.2rem;
-  background:linear-gradient(180deg,#fff 30%,rgba(255,255,255,.55));-webkit-background-clip:text;background-clip:text;color:transparent;
+  background:linear-gradient(100deg,rgba(255,255,255,.6) 0%,#fff 38%,#ffd6d6 50%,#fff 62%,rgba(255,255,255,.6) 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 0 28px rgba(230,25,42,.4))}
+.hero h1{animation:rise .9s var(--ease) both,sheen 8s ease-in-out infinite}
 .hero p{color:var(--muted);font-size:clamp(1rem,2vw,1.15rem);max-width:640px;margin:0 auto 2.2rem;line-height:1.7}
 .btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:10px;padding:17px 38px;border-radius:999px;font-weight:800;font-size:1.05rem;color:#fff;text-decoration:none;
   background:linear-gradient(135deg,rgba(230,25,42,.95),rgba(255,90,77,.7));border:1px solid rgba(255,255,255,.28);
@@ -85,7 +101,7 @@ nav{position:sticky;top:14px;z-index:100;margin:14px auto 0;width:min(1100px,92v
 /* features */
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
 .card{padding:26px;border-radius:26px;transition:transform .45s var(--ease),border-color .3s}
-.card:hover{transform:translateY(-6px);border-color:rgba(230,25,42,.55)}
+.card:hover{transform:perspective(800px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-6px);border-color:rgba(230,25,42,.55)}
 .card h3{font-size:1.05rem;margin-bottom:10px}
 .card p{color:var(--muted);font-size:.9rem;line-height:1.6}
 
@@ -157,6 +173,7 @@ footer{text-align:center;padding:2rem 5vw;color:var(--muted);font-size:.78rem}
 <main class="content">
   <section id="page-download" class="page active">
     <div class="hero">
+      <div class="orbs" id="orb" aria-hidden="true"><i class="bub s1"></i><i class="bub s2"></i><i class="bub s3"></i><i class="bub s4"></i><i class="bub s5"></i><div class="bub orb"><div class="orbit"><i class="bub"></i></div></div></div>
       <h1 style="--i:0" data-i18n="hero_title">BazaX Executor</h1>
       <p style="--i:1" data-i18n="hero_desc">The most advanced internal Luau executor with Hyperion (Byfron) bypass. Built on pure C++ and modern tech.</p>
       <div style="--i:2">
@@ -351,6 +368,18 @@ document.addEventListener('pointermove', e => {
   g.style.setProperty('--my', (e.clientY - r.top) + 'px');
 });
 
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const orb = document.getElementById('orb');
+  document.addEventListener('pointermove', e => {
+    if(orb){ orb.style.setProperty('--ox', ((e.clientX / innerWidth - .5) * 46) + 'px'); orb.style.setProperty('--oy', ((e.clientY / innerHeight - .5) * 34) + 'px'); }
+    const c = e.target.closest && e.target.closest('.card');
+    if(c){ const r = c.getBoundingClientRect(); c.style.setProperty('--ry', (((e.clientX - r.left) / r.width - .5) * 10) + 'deg'); c.style.setProperty('--rx', (-((e.clientY - r.top) / r.height - .5) * 10) + 'deg'); }
+  });
+  document.addEventListener('pointerout', e => {
+    const c = e.target.closest && e.target.closest('.card');
+    if(c){ c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry', '0deg'); }
+  });
+}
 window.addEventListener('resize', moveThumb);
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(moveThumb);
 const saved = load('bazax_lang'); if(saved && T[saved]) lang = saved;
@@ -360,6 +389,7 @@ setInterval(loadStats, CONFIG.STATS_POLL_MS);
 </script>
 </body>
 </html>
+
 
 
 
