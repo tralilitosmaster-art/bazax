@@ -1,249 +1,493 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>BazaX | Dashboard</title>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
-    <style>
-        :root { --bg: #09090b; --panel: #121216; --panel-hover: #1a1a22; --accent: #e6192a; --accent-glow: rgba(230, 25, 42, 0.6); --text: #ffffff; --text-muted: #888899; --border: #22222a; }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Montserrat', sans-serif; }
-        body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; }
-        
-        .sidebar { width: 260px; background: var(--panel); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 2rem 1rem; position: fixed; height: 100vh; }
-        .logo-container { display: flex; align-items: center; gap: 12px; margin-bottom: 3rem; padding-left: 1rem; text-decoration: none; color: white; }
-        .logo-img { width: 35px; height: 35px; border-radius: 8px; background: url('/static/logo.png') center/cover; box-shadow: 0 0 15px var(--accent-glow); }
-        .logo-text { font-size: 1.5rem; font-weight: 900; }
-        .logo-text span { color: var(--accent); }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>BazaX | Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07070a;--accent:#e6192a;--accent-2:#ff5a4d;--glow:rgba(230,25,42,.5);--text:#fff;--muted:#9a9aae;--ok:#00ff88;
+--g-fill:linear-gradient(135deg,rgba(255,255,255,.10),rgba(255,255,255,.03));--g-line:rgba(255,255,255,.13);--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Montserrat',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+html{color-scheme:dark}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+:focus-visible{outline:2px solid var(--accent-2);outline-offset:3px}
+button{color:inherit;background:none;border:0;cursor:pointer;font:inherit}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(120% 80% at 50% 0%,#12060a,var(--bg) 60%)}
+.blob{position:absolute;width:44vmax;height:44vmax;filter:blur(70px);opacity:.45;border-radius:42% 58% 63% 37%/45% 38% 62% 55%;animation:drift 26s ease-in-out infinite alternate}
+.b1{background:radial-gradient(circle at 30% 30%,var(--accent),transparent 65%);top:-16vmax;left:-8vmax}
+.b2{background:radial-gradient(circle at 60% 40%,#7a0f6b,transparent 65%);right:-14vmax;bottom:-10vmax;animation-delay:-9s;opacity:.35}
+@keyframes drift{to{transform:translate(7vmax,5vmax) rotate(35deg)}}
+.glass{position:relative;overflow:hidden;background:var(--g-fill);border:1px solid var(--g-line);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);
+box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(255,255,255,.04),0 24px 60px rgba(0,0,0,.5)}
+.glass::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(260px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.15),transparent 62%)}
+.glass:hover::before{opacity:1}
 
-        .menu-item { display: flex; align-items: center; padding: 12px 16px; color: var(--text-muted); text-decoration: none; border-radius: 8px; font-weight: 600; transition: 0.2s; cursor: pointer; margin-bottom: 5px; }
-        .menu-item:hover { background: var(--panel-hover); color: var(--text); }
-        .menu-item.active { background: rgba(230, 25, 42, 0.1); color: var(--accent); border-left: 3px solid var(--accent); }
-        .menu-icon { width: 20px; margin-right: 12px; text-align: center; }
+.app{display:grid;grid-template-columns:268px 1fr;gap:18px;padding:18px;min-height:100vh}
+.side{position:sticky;top:18px;height:calc(100vh - 36px);border-radius:30px;padding:22px 14px;display:flex;flex-direction:column}
+.logo{display:flex;align-items:center;gap:10px;padding:0 10px 22px;text-decoration:none;color:#fff}
+.logo i{width:34px;height:34px;border-radius:50%;background:url('/static/logo.png') center/cover,var(--accent);box-shadow:0 0 16px var(--glow)}
+.logo b{font-weight:900;font-size:1.35rem}.logo b span{color:var(--accent)}
+.nav{display:flex;flex-direction:column;gap:4px;position:relative}
+.nav-thumb{position:absolute;left:0;right:0;height:46px;top:0;border-radius:16px;background:linear-gradient(135deg,rgba(230,25,42,.8),rgba(255,90,77,.45));box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 4px 18px var(--glow);transition:transform .5s var(--ease)}
+.nav button{position:relative;z-index:1;height:46px;display:flex;align-items:center;gap:12px;padding:0 16px;border-radius:16px;font-weight:700;font-size:.9rem;color:var(--muted);text-align:left;transition:color .25s}
+.nav button:hover,.nav button.active{color:#fff}
+.nav .ic{width:20px;text-align:center}
+.me{margin-top:auto;display:flex;align-items:center;gap:12px;padding:12px;border-radius:20px;background:rgba(0,0,0,.28)}
+.avatar{width:40px;height:40px;border-radius:50%;flex:none;object-fit:cover;border:2px solid var(--accent);background:linear-gradient(135deg,var(--accent),#7a0f6b)}
+.me h4{font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
+.me small{font-size:.72rem;font-weight:800;color:var(--accent-2)}
+.out{margin-left:auto;font-size:1.1rem;opacity:.6;transition:opacity .2s}.out:hover{opacity:1}
 
-        .profile-bottom { margin-top: auto; padding: 1rem; background: var(--panel-hover); border-radius: 12px; display: flex; align-items: center; gap: 12px; }
-        .avatar { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--accent); }
-        .user-info h4 { font-size: 0.9rem; margin-bottom: 2px; }
-        .user-info span { font-size: 0.75rem; color: var(--accent); font-weight: 700; }
+main{min-width:0;padding:10px 6px 40px}
+.page{display:none}
+.page.active{display:block;animation:pageIn .55s var(--ease)}
+@keyframes pageIn{from{opacity:0;transform:translateY(16px) scale(.99);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+h1{font-size:clamp(1.6rem,4vw,2.3rem);font-weight:900;letter-spacing:-.5px;margin-bottom:6px}
+.sub{color:var(--muted);line-height:1.6;margin-bottom:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.card{border-radius:26px;padding:24px}
+.card h2{font-size:1.1rem;margin-bottom:10px}
+.lbl{color:var(--muted);font-size:.8rem;font-weight:700;margin-bottom:6px}
+.big{font-size:1.9rem;font-weight:900}
+.skel{display:inline-block;min-width:80px;height:1em;border-radius:8px;background:linear-gradient(90deg,rgba(255,255,255,.06),rgba(255,255,255,.16),rgba(255,255,255,.06));background-size:200% 100%;animation:sh 1.3s linear infinite;vertical-align:middle}
+@keyframes sh{to{background-position:-200% 0}}
 
-        .main-content { margin-left: 260px; flex: 1; padding: 3rem; }
-        .page { display: none; animation: fadeIn 0.3s ease; }
-        .page.active { display: block; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.keybox{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding:14px 16px;border-radius:18px;background:rgba(0,0,0,.32);border:1px dashed rgba(230,25,42,.7)}
+.keytext{font-family:ui-monospace,Consolas,monospace;font-size:1.05rem;font-weight:700;color:var(--accent-2);letter-spacing:1px;word-break:break-all}
+.pill{padding:9px 16px;border-radius:999px;font-weight:800;font-size:.82rem;color:#fff;border:1px solid rgba(255,255,255,.25);background:linear-gradient(135deg,rgba(230,25,42,.95),rgba(255,90,77,.7));box-shadow:inset 0 1px 0 rgba(255,255,255,.4);transition:transform .3s var(--ease),filter .2s;text-decoration:none;display:inline-block}
+.pill:hover{transform:translateY(-2px);filter:brightness(1.12)}
+.pill.ghost{background:rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+.row{display:flex;gap:8px;flex:none}
 
-        .card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 2rem; margin-bottom: 1.5rem; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
-        .card h2 { font-size: 1.5rem; margin-bottom: 1rem; color: var(--accent); }
-        .card p { color: var(--text-muted); line-height: 1.6; }
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.plan{border-radius:30px;padding:30px 26px;transition:transform .5s var(--ease)}
+.plan:hover{transform:translateY(-6px)}
+.plan.current{border-color:rgba(230,25,42,.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 0 1px rgba(230,25,42,.5),0 20px 70px var(--glow)}
+.plan.boost{background:linear-gradient(145deg,rgba(230,25,42,.28),rgba(255,255,255,.04) 55%)}
+.plan .name{font-size:1.5rem;font-weight:900;display:flex;align-items:center;gap:10px}
+.tag{font-size:.65rem;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--accent);box-shadow:0 0 14px var(--glow)}
+.plan ul{list-style:none;margin-top:20px;display:flex;flex-direction:column;gap:12px}
+.plan li{display:flex;align-items:center;gap:10px;font-size:.92rem}
+.plan li i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:.75rem;font-weight:900;flex:none}
+.yes i{background:rgba(0,255,136,.16);color:var(--ok)}.no{color:var(--muted)}.no i{background:rgba(255,255,255,.07)}
 
-        .key-box { background: #0d0d12; border: 1px dashed var(--accent); padding: 15px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; margin-top: 15px; }
-        .key-text { font-family: monospace; font-size: 1.2rem; color: var(--accent); letter-spacing: 1px; font-weight: bold; }
-        .btn-copy { background: var(--accent); border: none; color: white; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 700; transition: 0.3s; }
-        .btn-copy:hover { background: #ff1f33; }
+.ringwrap{display:flex;align-items:center;gap:26px;flex-wrap:wrap}
+.ring{width:130px;height:130px;flex:none}
+.ring circle{fill:none;stroke-width:9;stroke-linecap:round}
+.ring .tr{stroke:rgba(255,255,255,.09)}
+.ring .fg{stroke:var(--accent);stroke-dasharray:276.5;stroke-dashoffset:276.5;transition:stroke-dashoffset 1.2s var(--ease),stroke .4s;transform:rotate(-90deg);transform-origin:50% 50%;filter:drop-shadow(0 0 6px var(--glow))}
+.ring text{fill:#fff;font-weight:900;font-size:20px;text-anchor:middle;dominant-baseline:central}
 
-        .script-item { display: flex; justify-content: space-between; align-items: center; padding: 15px; border-bottom: 1px solid var(--border); }
-        .script-item:last-child { border-bottom: none; }
-        .btn-get { background: transparent; border: 1px solid var(--accent); color: var(--accent); padding: 6px 16px; border-radius: 6px; text-decoration: none; font-weight: 700; transition: 0.3s; cursor: pointer; }
-        .btn-get:hover { background: var(--accent); color: white; }
+/* script hub */
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.in{flex:1;min-width:200px;padding:13px 18px;border-radius:999px;color:#fff;font-size:.92rem;background:rgba(0,0,0,.32);border:1px solid var(--g-line);outline:none;transition:border-color .25s,box-shadow .25s}
+.in:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(230,25,42,.2)}
+select.in{flex:none;min-width:0;appearance:none;padding-right:22px}
+select.in option{background:#14141a}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.chip{padding:8px 15px;border-radius:999px;font-size:.8rem;font-weight:700;color:var(--muted);background:rgba(255,255,255,.06);border:1px solid var(--g-line);transition:.25s}
+.chip:hover{color:#fff}
+.chip.on{color:#fff;background:rgba(230,25,42,.45);border-color:rgba(230,25,42,.8);box-shadow:0 0 16px var(--glow)}
+.scripts{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.sc{border-radius:24px;display:flex;flex-direction:column;transition:transform .45s var(--ease)}
+.sc:hover{transform:translateY(-5px)}
+.sc .img{height:120px;background:linear-gradient(135deg,rgba(230,25,42,.3),rgba(122,15,107,.3)) center/cover}
+.sc .bd{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.sc h3{font-size:.95rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sc .game{font-size:.78rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bdg{display:flex;gap:6px;flex-wrap:wrap}
+.b{font-size:.65rem;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.09)}
+.b.v{background:rgba(0,255,136,.15);color:var(--ok)}.b.k{background:rgba(255,200,0,.15);color:#ffc800}
+.sc .ft{margin-top:auto;display:flex;align-items:center;justify-content:space-between;padding-top:6px;font-size:.78rem;color:var(--muted)}
+.pager{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:24px}
+.pager span{font-weight:700;font-size:.85rem;color:var(--muted)}
+.pill:disabled{opacity:.35;pointer-events:none}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px 10px;line-height:1.7}
 
-        .cloud-header { display: flex; justify-content: space-between; margin-bottom: 10px; font-weight: 700; }
-        .progress-bar { width: 100%; height: 16px; background: #0d0d12; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
-        .progress-fill { height: 100%; background: linear-gradient(90deg, #e6192a, #ff4d5c); width: 0%; transition: width 1s ease; }
+.f{display:flex;flex-direction:column;gap:10px;max-width:520px}
+textarea.in{border-radius:20px;height:90px;resize:vertical;flex:none}
+.chk{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.9rem}
+.chk input{accent-color:var(--accent);width:18px;height:18px}
 
-        .no-auth { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg); z-index: 9999; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
-        .no-auth h1 { font-size: 3rem; color: var(--accent); margin-bottom: 1rem; }
-        .btn-login { background: var(--accent); color: white; padding: 15px 40px; border-radius: 8px; text-decoration: none; font-weight: 900; font-size: 1.2rem; transition: 0.3s; margin-top: 20px; display: inline-block; }
-        
-        input, textarea { width: 100%; padding: 10px; margin-bottom: 10px; background: #0d0d12; color: white; border: 1px solid var(--border); border-radius: 6px; font-family: 'Montserrat'; }
-        input:focus, textarea:focus { outline: none; border-color: var(--accent); }
+.star{position:absolute;top:10px;right:10px;z-index:2;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.45);font-size:1rem;color:#fff;transition:transform .3s var(--ease),color .2s}
+.star:hover{transform:scale(1.15)}.star.on{color:#ffc800;text-shadow:0 0 12px rgba(255,200,0,.7)}
+.sc .act{display:flex;gap:6px}
+.modalov{position:fixed;inset:0;z-index:9400;display:grid;place-items:center;padding:16px;background:rgba(3,3,6,.65);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.modalov.on{opacity:1;visibility:visible}
+.modalbox{width:min(760px,100%);max-height:86vh;border-radius:28px;padding:22px;display:flex;flex-direction:column;gap:14px;transform:translateY(20px) scale(.96);transition:transform .5s var(--ease)}
+.modalov.on .modalbox{transform:none}
+.modalbox pre{overflow:auto;flex:1;padding:14px;border-radius:16px;background:rgba(0,0,0,.4);font:12.5px/1.55 ui-monospace,Consolas,monospace;color:#e8e8f2;white-space:pre-wrap;word-break:break-all}
+.pal{align-items:start;padding-top:14vh}.pal .modalbox{max-height:60vh;padding:14px;width:min(520px,100%)}
+.pal-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;font-weight:700;font-size:.9rem;color:var(--muted);text-align:left;width:100%}
+.pal-item.sel{background:rgba(230,25,42,.35);color:#fff}
+kbd{font:700 .7rem ui-monospace,monospace;padding:2px 7px;border-radius:6px;background:rgba(255,255,255,.1);border:1px solid var(--g-line)}
+.demobar{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:300;display:flex;align-items:center;gap:12px;padding:6px 6px 6px 18px;border-radius:999px;font-size:.8rem;font-weight:700;white-space:nowrap}
+.toasts{position:fixed;right:18px;bottom:18px;z-index:9000;display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+.toast{padding:13px 20px;border-radius:999px;font-weight:700;font-size:.88rem;animation:tin .5s var(--ease);max-width:80vw}
+.toast.err{border-color:rgba(230,25,42,.8)}
+@keyframes tin{from{opacity:0;transform:translateY(16px) scale(.9)}to{opacity:1;transform:none}}
 
-        @media (max-width: 768px) {
-            .sidebar { width: 100%; height: auto; position: relative; flex-direction: row; flex-wrap: wrap; justify-content: center; border-right: none; border-bottom: 1px solid var(--border); padding: 1rem; }
-            .logo-container { display: none; }
-            .main-content { margin-left: 0; padding: 1.5rem; }
-            .menu-item { padding: 8px 12px; font-size: 0.8rem; margin: 0; }
-            .menu-icon { display: none; }
-            .profile-bottom { margin-top: 0; width: 100%; justify-content: center; }
-        }
-    </style>
+.noauth{display:none;position:fixed;inset:0;z-index:9500;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;background:rgba(7,7,10,.75);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.noauth h1{margin-bottom:12px}
+
+@media(max-width:820px){
+  .app{display:block;padding:12px 12px 100px}
+  .side{position:fixed;z-index:200;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));top:auto;height:auto;border-radius:26px;padding:8px;flex-direction:row}
+  .logo,.me,.nav-thumb{display:none}
+  .nav{flex-direction:row;width:100%;justify-content:space-between;overflow-x:auto}
+  .nav button{height:46px;min-width:46px;padding:0 12px;justify-content:center;font-size:0}
+  .nav button.active{background:linear-gradient(135deg,rgba(230,25,42,.8),rgba(255,90,77,.45))}
+  .nav .ic{font-size:1.15rem}
+  .toasts{bottom:100px;right:12px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important}}
+@media(prefers-reduced-transparency:reduce){.glass,.noauth{backdrop-filter:none;-webkit-backdrop-filter:none;background:#14141a}}
+</style>
 </head>
 <body>
+<div class="bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i></div>
 
-    <div class="no-auth" id="noAuthScreen">
-        <h1>У тебя нет аккаунта!</h1>
-        <p style="color: var(--text-muted); font-size: 1.2rem;">Привяжи дискорд и заходи в дашборд спокойно.</p>
-        <a href="/login" class="btn-login">Привязать Discord</a>
+<div class="noauth" id="noAuth">
+  <h1>У тебя нет аккаунта!</h1>
+  <p class="sub">Привяжи Discord и заходи в дашборд спокойно.</p>
+  <a href="/login" class="pill">Привязать Discord</a>
+  <button class="pill ghost" style="margin-top:12px" onclick="startDemo()">Войти как демо-аккаунт</button>
+</div>
+
+<div class="demobar glass" id="demoBar" hidden>👀 Демо-режим: данные не настоящие<button class="pill" onclick="location.href=location.pathname">Выйти</button></div>
+
+<div class="app">
+  <aside class="side glass">
+    <a href="/" class="logo"><i></i><b>Baza<span>X</span></b></a>
+    <div class="nav" id="nav">
+      <i class="nav-thumb" id="thumb"></i>
+      <button class="active" data-p="home"><span class="ic">🏠</span>Home</button>
+      <button data-p="keys"><span class="ic">🔑</span>Key</button>
+      <button data-p="plan"><span class="ic">💎</span>Plan</button>
+      <button data-p="cloud"><span class="ic">☁️</span>Cloud</button>
+      <button data-p="scripts"><span class="ic">📜</span>Script Hub</button>
+      <button data-p="devices"><span class="ic">🖥️</span>Devices</button>
+      <button data-p="admin" id="adminTab" hidden><span class="ic">👑</span>Admin</button>
     </div>
-
-    <div class="sidebar">
-        <a href="/" class="logo-container">
-            <div class="logo-img"></div>
-            <div class="logo-text">Baza<span>X</span></div>
-        </a>
-        <div class="menu-item active" onclick="switchPage('home', this)"><span class="menu-icon">🏠</span> Home</div>
-        <div class="menu-item" onclick="switchPage('keys', this)"><span class="menu-icon">🔑</span> Key</div>
-        <div class="menu-item" onclick="switchPage('plan', this)"><span class="menu-icon">💎</span> Plan</div>
-        <div class="menu-item" onclick="switchPage('cloud', this)"><span class="menu-icon">☁️</span> Cloud</div>
-        <div class="menu-item" onclick="switchPage('scripts', this)"><span class="menu-icon">📜</span> RBX-Scripts</div>
-        <div class="menu-item" onclick="switchPage('devices', this)"><span class="menu-icon">🖥️</span> Devices</div>
-        <div class="menu-item" onclick="switchPage('admin', this)"><span class="menu-icon">👑</span> Admin</div>
-
-        <div class="profile-bottom">
-            <img id="userAvatar" class="avatar" src="" alt="Avatar">
-            <div class="user-info">
-                <h4 id="userName">Loading...</h4>
-                <span id="userPlan">...</span>
-            </div>
-        </div>
+    <div class="me">
+      <img id="userAvatar" class="avatar" alt="" onerror="this.removeAttribute('src')">
+      <div><h4 id="userName">...</h4><small id="userPlan">...</small></div>
+      <button class="out" onclick="logout()" title="Выйти" aria-label="Выйти">⏻</button>
     </div>
+  </aside>
 
-    <div class="main-content">
-        <div id="page-home" class="page active">
-            <div class="card">
-                <h2>Добро пожаловать, <span id="welcomeName">User</span>!</h2>
-                <p>Твой аккаунт успешно синхронизирован с базой данных BazaX.</p>
-            </div>
+  <main>
+    <section id="page-home" class="page active">
+      <h1>Добро пожаловать, <span id="welcomeName">User</span>!</h1>
+      <p class="sub">Твой аккаунт синхронизирован с базой данных BazaX. Быстрый переход: <kbd>Ctrl</kbd> <kbd>K</kbd></p>
+      <div class="grid">
+        <div class="card glass"><div class="lbl">План</div><div class="big" id="hPlan"><i class="skel"></i></div></div>
+        <div class="card glass"><div class="lbl">Облако</div><div class="big" id="hCloud"><i class="skel"></i></div></div>
+        <div class="card glass"><div class="lbl">Устройства</div><div class="big" id="hDev"><i class="skel"></i></div></div>
+      </div>
+    </section>
+
+    <section id="page-keys" class="page">
+      <h1>Твой ключ</h1><p class="sub">Ключ твоего аккаунта. Не показывай его никому.</p>
+      <div class="card glass">
+        <div class="keybox">
+          <div class="keytext" id="dashKey">••••••••••••</div>
+          <div class="row"><button class="pill ghost" id="revealBtn" onclick="toggleKey()">Показать</button><button class="pill" onclick="copyKey()">Copy</button></div>
         </div>
+      </div>
+    </section>
 
-        <div id="page-keys" class="page">
-            <div class="card">
-                <h2>Твои ключи</h2>
-                <p>Ключ твоего аккаунта (bazabystit):</p>
-                <div class="key-box">
-                    <div class="key-text" id="dashKey">...</div>
-                    <button class="btn-copy" onclick="copyKey()">Copy</button>
-                </div>
-            </div>
+    <section id="page-plan" class="page">
+      <h1>Твой план: <span id="dashPlan">...</span></h1><p class="sub" id="planDesc">Загрузка данных...</p>
+      <div class="plans">
+        <div class="plan glass" id="planFREE">
+          <div class="name">FREE <span class="tag" hidden>Твой план</span></div>
+          <ul><li class="yes"><i>✓</i>5 MB Cloud</li><li class="yes"><i>✓</i>Internal</li><li class="no"><i>✕</i>Beta</li></ul>
         </div>
-
-        <div id="page-plan" class="page">
-            <div class="card">
-                <h2>Твой план: <span id="dashPlan" style="color: white;">FREE</span></h2>
-                <p id="planDesc">Загрузка данных...</p>
-            </div>
+        <div class="plan boost glass" id="planBOOST">
+          <div class="name">BOOST <span class="tag" hidden>Твой план</span></div>
+          <ul><li class="yes"><i>✓</i>100 MB Cloud</li><li class="yes"><i>✓</i>Internal</li><li class="yes"><i>✓</i>Beta</li></ul>
         </div>
+      </div>
+    </section>
 
-        <div id="page-cloud" class="page">
-            <div class="card">
-                <h2>Cloud Storage</h2>
-                <div class="cloud-header">
-                    <span>Использовано</span>
-                    <span id="cloudText">0 MB / 5 MB</span>
-                </div>
-                <div class="progress-bar">
-                    <div id="cloudProgress" class="progress-fill"></div>
-                </div>
-                <p style="margin-top: 20px;">Твои сохраненные скрипты и конфиги появятся здесь.</p>
-            </div>
-        </div>
+    <section id="page-cloud" class="page">
+      <h1>Cloud Storage</h1><p class="sub">Твои сохранённые скрипты и конфиги появятся здесь.</p>
+      <div class="card glass"><div class="ringwrap">
+        <svg class="ring" viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="44"/><circle class="fg" id="ringFg" cx="50" cy="50" r="44"/><text id="ringTxt" x="50" y="50">0%</text></svg>
+        <div><div class="lbl">Использовано</div><div class="big" id="cloudText">0 MB / 5 MB</div></div>
+      </div></div>
+    </section>
 
-        <div id="page-scripts" class="page">
-            <div class="card">
-                <h2>RBX-Scripts (Публичные)</h2>
-                <div class="script-item">
-                    <div><div class="script-name">Blox Fruits Autofarm</div><div class="script-desc">Автофарм для Blox Fruits</div></div>
-                    <a href="https://raw.githubusercontent.com/W-Azure/Blox-Fruits-Script/main/main.lua" target="_blank" class="btn-get">Get Script</a>
-                </div>
-                <div class="script-item">
-                    <div><div class="script-name">Doors ESP</div><div class="script-desc">ESP для монстров</div></div>
-                    <a href="#" target="_blank" class="btn-get">Get Script</a>
-                </div>
-            </div>
-        </div>
+    <section id="page-scripts" class="page">
+      <h1>Script Hub</h1><p class="sub">Живой каталог скриптов из ScriptBlox. Показываются только непропатченные.</p>
+      <div class="tools">
+        <input class="in" id="hubQ" type="search" placeholder="Поиск: игра или название скрипта" autocomplete="off" aria-label="Поиск скриптов">
+        <select class="in" id="hubSort" aria-label="Сортировка">
+          <option value="views">По просмотрам</option><option value="likeCount">По лайкам</option><option value="updatedAt">Обновлённые</option><option value="createdAt">Новые</option>
+        </select>
+      </div>
+      <div class="chips" id="chips">
+        <button class="chip on" data-q="universal">Universal</button><button class="chip" data-q="Blox Fruits">Blox Fruits</button><button class="chip" data-q="Doors">Doors</button><button class="chip" data-q="Arsenal">Arsenal</button><button class="chip" data-q="Brookhaven">Brookhaven</button>
+        <span style="flex:1"></span>
+        <button class="chip" data-f="mode">Free</button><button class="chip" data-f="key">Key</button><button class="chip" data-f="universal">Universal-only</button><button class="chip" data-f="verified">Verified</button><button class="chip" id="favChip">★ Избранное</button>
+      </div>
+      <div class="scripts" id="hubGrid"></div>
+      <div class="pager"><button class="pill ghost" id="prevP">←</button><span id="pageInfo"></span><button class="pill ghost" id="nextP">→</button></div>
+    </section>
 
-        <div id="page-devices" class="page">
-            <div class="card">
-                <h2>Устройства</h2>
-                <p id="dashDevices">Загрузка...</p>
-            </div>
-        </div>
+    <section id="page-devices" class="page">
+      <h1>Устройства</h1>
+      <div class="card glass"><p id="dashDevices"><i class="skel"></i></p></div>
+    </section>
 
-        <!-- ADMIN -->
-        <div id="page-admin" class="page">
-            <div class="card">
-                <h2>Admin Panel: Add Release</h2>
-                <p style="margin-bottom: 20px;">Только ID `1465756682566242325` может добавлять версии.</p>
-                
-                <input type="text" id="rel_version" placeholder="Версия (например, 1.1.0)">
-                <input type="text" id="rel_file" placeholder="Имя файла (например, BazaX_v1.1.0.zip)">
-                <textarea id="rel_changelog" placeholder="Что нового? (Changelog)" style="height: 80px;"></textarea>
-                
-                <label style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px; color: var(--text-muted);">
-                    <input type="checkbox" id="rel_beta" style="width: auto; margin: 0;"> Beta Version?
-                </label>
-                
-                <button onclick="addRelease()" class="btn-copy" style="width: 100%;">Опубликовать релиз</button>
-                <p id="admin_status" style="margin-top: 10px; font-size: 0.9rem;"></p>
-            </div>
-        </div>
-    </div>
+    <section id="page-admin" class="page">
+      <h1>Admin Panel</h1><p class="sub">Добавить релиз. Права проверяет сервер.</p>
+      <div class="card glass"><div class="f">
+        <input class="in" id="rel_version" placeholder="Версия (например, 1.1.0)">
+        <input class="in" id="rel_file" placeholder="Имя файла (например, BazaX_v1.1.0.zip)">
+        <textarea class="in" id="rel_changelog" placeholder="Что нового? (Changelog)"></textarea>
+        <label class="chk"><input type="checkbox" id="rel_beta">Beta Version?</label>
+        <button class="pill" onclick="addRelease()">Опубликовать релиз</button>
+      </div></div>
+    </section>
+  </main>
+</div>
+<div class="modalov" id="codeModal" onclick="if(event.target===this)closeModals()"><div class="modalbox glass" role="dialog" aria-modal="true" aria-labelledby="codeTitle">
+  <h2 id="codeTitle"></h2><pre id="codePre"></pre>
+  <div class="row" style="justify-content:flex-end"><button class="pill ghost" onclick="closeModals()">Закрыть</button><button class="pill" id="codeCopy">Copy script</button></div>
+</div></div>
+<div class="modalov pal" id="pal" onclick="if(event.target===this)closeModals()"><div class="modalbox glass" role="dialog" aria-modal="true" aria-label="Быстрый переход">
+  <input class="in" id="palQ" placeholder="Куда перейти?" autocomplete="off" style="flex:none"><div id="palList"></div>
+</div></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
 
-    <script>
-        const userId = localStorage.getItem('bazax_id');
-        const userStr = localStorage.getItem('bazax_user');
+<script>
+/* SCRIPTS_URL expects the same JSON as ScriptBlox /api/script/search ({result:{totalPages,scripts:[...]}}).
+   Default is a same-origin proxy (see backend snippet). Browser-direct ScriptBlox calls may be blocked by CORS (untested). */
+const CONFIG = { SCRIPTS_URL: '/api/scripthub', ADMIN_ID: '1465756682566242325', SCRIPTS_ORIGIN: 'https://scriptblox.com' };
+const $ = id => document.getElementById(id);
 
-        if (!userStr || !userId) {
-            document.getElementById('noAuthScreen').style.display = 'flex';
-        } else {
-            const user = JSON.parse(userStr);
-            document.getElementById('userName').innerText = user.username;
-            document.getElementById('welcomeName').innerText = user.username;
-            document.getElementById('userAvatar').src = user.avatar;
-            
-            fetch(`/api/dashboard_data?id=${userId}`)
-                .then(res => res.json())
-                .then(data => {
-                    if(data.error) return;
-                    document.getElementById('userPlan').innerText = data.plan;
-                    document.getElementById('dashPlan').innerText = data.plan;
-                    document.getElementById('dashKey').innerText = data.key;
-                    document.getElementById('dashDevices').innerText = data.devices;
-                    
-                    const limit = data.plan === 'BOOST' ? 100 : 5;
-                    const used = data.used_cloud;
-                    document.getElementById('cloudText').innerText = `${used} MB / ${limit} MB`;
-                    document.getElementById('cloudProgress').style.width = ((used/limit)*100) + '%';
-                    document.getElementById('planDesc').innerText = data.plan === 'FREE' ? "5 MB Cloud | Internal | ❌ Beta" : "100 MB Cloud | Internal | ✅ Beta";
-                });
-        }
+function toast(msg, err){
+  const t = document.createElement('div'); t.className = 'toast glass' + (err ? ' err' : ''); t.textContent = msg;
+  $('toasts').appendChild(t); setTimeout(() => t.remove(), 3200);
+}
+async function copyText(text, okMsg){
+  try{ await navigator.clipboard.writeText(text); toast(okMsg || 'Скопировано!'); }
+  catch(e){ toast('Не удалось скопировать', true); }
+}
 
-        function switchPage(pageId, element) {
-            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-            document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
-            document.getElementById(`page-${pageId}`).classList.add('active');
-            element.classList.add('active');
-        }
+/* navigation */
+const navBtns = () => [...document.querySelectorAll('#nav button:not([hidden])')];
+function moveThumb(){
+  const a = document.querySelector('#nav button.active'); if(!a) return;
+  const i = navBtns().indexOf(a); $('thumb').style.transform = 'translateY(' + (i * 50) + 'px)';
+}
+function switchPage(id){
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + id));
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('active', b.dataset.p === id));
+  moveThumb();
+  if(id === 'scripts' && !hub.loaded) hubLoad();
+}
+document.querySelectorAll('#nav button').forEach(b => b.addEventListener('click', () => switchPage(b.dataset.p)));
+function logout(){ try{ localStorage.removeItem('bazax_id'); localStorage.removeItem('bazax_user'); }catch(e){} location.href = '/'; }
 
-        function copyKey() {
-            navigator.clipboard.writeText(document.getElementById('dashKey').innerText);
-            alert('Ключ скопирован!');
-        }
+/* auth + dashboard data */
+let userId = null, user = null, keyValue = '', keyShown = false;
+try{ userId = localStorage.getItem('bazax_id'); user = JSON.parse(localStorage.getItem('bazax_user') || 'null'); }catch(e){ user = null; }
 
-        function addRelease() {
-            const adminId = localStorage.getItem('bazax_id');
-            const version = document.getElementById('rel_version').value;
-            const filename = document.getElementById('rel_file').value;
-            const changelog = document.getElementById('rel_changelog').value;
-            const isBeta = document.getElementById('rel_beta').checked;
+function setRing(used, limit){
+  const pct = limit > 0 ? Math.max(0, Math.min(100, used / limit * 100)) : 0;
+  $('ringFg').style.strokeDashoffset = 276.5 * (1 - pct / 100);
+  $('ringFg').style.stroke = pct >= 90 ? '#ff2d2d' : pct >= 70 ? '#ffc800' : 'var(--accent)';
+  $('ringTxt').textContent = Math.round(pct) + '%';
+}
+let demo = false;
+function showUser(u){ $('userName').textContent = u.username; $('welcomeName').textContent = u.username; if(u.avatar) $('userAvatar').src = u.avatar; }
+function applyData(d){
+  const plan = d.plan, boost = plan === 'BOOST', limit = boost ? 100 : 5, used = Number(d.used_cloud) || 0;
+  $('userPlan').textContent = plan; $('dashPlan').textContent = plan; $('hPlan').textContent = plan;
+  keyValue = d.key || ''; $('dashDevices').textContent = d.devices; $('hDev').textContent = d.devices;
+  $('cloudText').textContent = used + ' MB / ' + limit + ' MB'; $('hCloud').textContent = used + ' / ' + limit + ' MB';
+  setRing(used, limit);
+  $('planDesc').textContent = plan === 'FREE' ? '5 MB Cloud | Internal | ❌ Beta' : '100 MB Cloud | Internal | ✅ Beta';
+  const cur = $('plan' + (boost ? 'BOOST' : 'FREE')); cur.classList.add('current'); cur.querySelector('.tag').hidden = false;
+}
+/* Demo: fake data only, nothing is read from or written to the account API. */
+function startDemo(){
+  demo = true; $('noAuth').style.display = 'none'; $('demoBar').hidden = false;
+  showUser({ username: 'Demo' }); $('adminTab').hidden = false;
+  applyData({ plan: 'BOOST', key: 'DEMO-0000-0000-0000', devices: '2 (демо)', used_cloud: 37 });
+  switchPage('home'); moveThumb();
+}
+if(!user || !userId){
+  $('noAuth').style.display = 'flex';
+  if(location.hash === '#demo') startDemo();
+}else{
+  showUser(user);
+  if(String(userId) === CONFIG.ADMIN_ID){ $('adminTab').hidden = false; }
+  fetch('/api/dashboard_data?id=' + encodeURIComponent(userId))
+    .then(r => r.json())
+    .then(d => { if(!d.error) applyData(d); })
+    .catch(() => toast('Не удалось загрузить данные аккаунта', true));
+}
+function toggleKey(){
+  keyShown = !keyShown;
+  $('dashKey').textContent = keyShown ? (keyValue || '—') : '••••••••••••';
+  $('revealBtn').textContent = keyShown ? 'Скрыть' : 'Показать';
+}
+function copyKey(){ keyValue ? copyText(keyValue, 'Ключ скопирован!') : toast('Ключ ещё не загружен', true); }
 
-            if(!version || !filename) { alert("Заполни версию и имя файла!"); return; }
+/* admin: same request as before */
+function addRelease(){
+  if(demo){ toast('В демо-режиме публикация отключена', true); return; }
+  const version = $('rel_version').value.trim(), filename = $('rel_file').value.trim();
+  if(!version || !filename){ toast('Заполни версию и имя файла!', true); return; }
+  fetch('/api/add_release', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ admin_id: userId, version, filename, changelog: $('rel_changelog').value, is_beta: $('rel_beta').checked })
+  }).then(r => r.json()).then(d => d.status === 'success' ? toast('Релиз успешно добавлен!') : toast('Ошибка: ' + d.message, true))
+    .catch(() => toast('Сервер не отвечает', true));
+}
 
-            fetch('/api/add_release', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ admin_id: adminId, version, filename, changelog, is_beta: isBeta })
-            })
-            .then(res => res.json())
-            .then(data => {
-                const status = document.getElementById('admin_status');
-                if(data.status === 'success') {
-                    status.style.color = '#00ff00';
-                    status.innerText = 'Релиз успешно добавлен!';
-                } else {
-                    status.style.color = '#e6192a';
-                    status.innerText = 'Ошибка: ' + data.message;
-                }
-            });
-        }
-    </script>
+/* script hub */
+const hub = { fav:false, q:'universal', page:1, totalPages:1, sort:'views', flags:{}, loaded:false, ctl:null, timer:null };
+const num = n => Number(n || 0).toLocaleString('ru-RU');
+function imgUrl(u){ if(!u || typeof u !== 'string') return ''; return u.startsWith('http') ? u : (u.startsWith('/') ? CONFIG.SCRIPTS_ORIGIN + u : ''); }
+
+function hubParams(){
+  const p = new URLSearchParams({ q: hub.q, page: hub.page, max: 12, sortBy: hub.sort, order: 'desc', patched: 0 });
+  if(hub.flags.mode) p.set('mode', 'free');
+  for(const k of ['key','universal','verified']) if(hub.flags[k]) p.set(k, 1);
+  return p;
+}
+function hubMsg(text){
+  $('hubGrid').replaceChildren(); const d = document.createElement('div'); d.className = 'empty'; d.textContent = text; $('hubGrid').appendChild(d);
+}
+async function hubLoad(){
+  hub.loaded = true;
+  if(hub.fav){ renderScripts(favGet()); $('pageInfo').textContent = '★'; $('prevP').disabled = true; $('nextP').disabled = true; return; }
+  if(hub.ctl) hub.ctl.abort(); hub.ctl = new AbortController();
+  $('hubGrid').replaceChildren();
+  for(let i = 0; i < 6; i++){ const s = document.createElement('div'); s.className = 'sc glass'; s.style.height = '260px'; $('hubGrid').appendChild(s); }
+  try{
+    const r = await fetch(CONFIG.SCRIPTS_URL + '?' + hubParams(), { signal: hub.ctl.signal });
+    const d = await r.json();
+    if(!r.ok || !d.result || !Array.isArray(d.result.scripts)) throw new Error(d.message || r.status);
+    hub.totalPages = Math.max(1, Number(d.result.totalPages) || 1);
+    renderScripts(d.result.scripts);
+  }catch(e){
+    if(e.name === 'AbortError') return;
+    hubMsg('Не удалось загрузить скрипты. Проверь адрес CONFIG.SCRIPTS_URL и ответ сервера.');
+  }
+  $('pageInfo').textContent = hub.page + ' / ' + hub.totalPages;
+  $('prevP').disabled = hub.page <= 1; $('nextP').disabled = hub.page >= hub.totalPages;
+}
+function renderScripts(list){
+  const grid = $('hubGrid'); grid.replaceChildren();
+  if(!list.length){ hubMsg('Ничего не найдено. Попробуй другой запрос или сними фильтры.'); return; }
+  for(const s of list){
+    const c = document.createElement('div'); c.className = 'sc glass';
+    const im = document.createElement('div'); im.className = 'img';
+    const u = imgUrl(s.game && s.game.imageUrl) || imgUrl(s.image); if(u) im.style.backgroundImage = 'url("' + u.replace(/"/g, '%22') + '")';
+    const bd = document.createElement('div'); bd.className = 'bd';
+    const h = document.createElement('h3'); h.textContent = s.title || 'Без названия';
+    const g = document.createElement('div'); g.className = 'game'; g.textContent = (s.game && s.game.name) || (s.isUniversal ? 'Universal' : '');
+    const bg = document.createElement('div'); bg.className = 'bdg';
+    const badge = (t, cls) => { const b = document.createElement('span'); b.className = 'b ' + (cls || ''); b.textContent = t; bg.appendChild(b); };
+    if(s.verified) badge('Verified', 'v'); if(s.key) badge('Key', 'k'); if(s.isUniversal) badge('Universal'); if(s.scriptType) badge(s.scriptType);
+    const ft = document.createElement('div'); ft.className = 'ft';
+    const v = document.createElement('span'); v.textContent = '👁 ' + num(s.views);
+    const act = document.createElement('div'); act.className = 'act';
+    const code = document.createElement('button'); code.className = 'pill ghost'; code.textContent = 'Код'; code.addEventListener('click', () => openCode(s));
+    const btn = document.createElement('button'); btn.className = 'pill'; btn.textContent = 'Copy script';
+    btn.addEventListener('click', () => s.script ? copyText(s.script, 'Скрипт скопирован!') : toast('В ответе нет кода этого скрипта', true));
+    act.append(code, btn); ft.append(v, act);
+    const fav = favHas(s._id), st = document.createElement('button'); st.className = 'star' + (fav ? ' on' : ''); st.textContent = fav ? '★' : '☆'; st.setAttribute('aria-label', 'В избранное');
+    st.addEventListener('click', () => favToggle(s, st));
+    bd.append(h, g, bg, ft); c.append(im, bd, st); grid.appendChild(c);
+  }
+}
+function hubReset(){ hub.page = 1; hubLoad(); }
+$('hubQ').addEventListener('input', e => {
+  clearTimeout(hub.timer);
+  hub.timer = setTimeout(() => { const q = e.target.value.trim(); if(!q) return; hub.q = q; document.querySelectorAll('.chip[data-q]').forEach(c => c.classList.remove('on')); hubReset(); }, 450);
+});
+$('hubSort').addEventListener('change', e => { hub.sort = e.target.value; hubReset(); });
+$('chips').addEventListener('click', e => {
+  const c = e.target.closest('.chip'); if(!c) return;
+  if(c.id === 'favChip'){ hub.fav = !hub.fav; c.classList.toggle('on', hub.fav); hub.page = 1; hubLoad(); return; }
+  if(c.dataset.q){ hub.q = c.dataset.q; $('hubQ').value = ''; document.querySelectorAll('.chip[data-q]').forEach(x => x.classList.toggle('on', x === c)); }
+  else{ const f = c.dataset.f; hub.flags[f] = !hub.flags[f]; c.classList.toggle('on', hub.flags[f]); }
+  hubReset();
+});
+$('prevP').addEventListener('click', () => { if(hub.page > 1){ hub.page--; hubLoad(); } });
+$('nextP').addEventListener('click', () => { if(hub.page < hub.totalPages){ hub.page++; hubLoad(); } });
+
+/* favorites (localStorage, per browser) */
+const FAV_KEY = 'bazax_fav';
+function favGet(){ try{ const a = JSON.parse(localStorage.getItem(FAV_KEY) || '[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
+function favSet(a){ try{ localStorage.setItem(FAV_KEY, JSON.stringify(a)); return true; }catch(e){ toast('Не удалось сохранить: память браузера', true); return false; } }
+function favHas(id){ return !!id && favGet().some(x => x._id === id); }
+function favToggle(s, btn){
+  if(!s._id){ toast('У скрипта нет id, избранное недоступно', true); return; }
+  const a = favGet(), i = a.findIndex(x => x._id === s._id);
+  if(i >= 0) a.splice(i, 1);
+  else{
+    if(a.length >= 40){ toast('В избранном максимум 40', true); return; }
+    a.unshift({ _id:s._id, title:s.title, game:s.game, image:s.image, script:s.script, views:s.views, verified:s.verified, key:s.key, isUniversal:s.isUniversal, scriptType:s.scriptType });
+  }
+  if(!favSet(a)) return;
+  btn.classList.toggle('on', i < 0); btn.textContent = i < 0 ? '★' : '☆';
+  if(hub.fav) hubLoad();
+}
+
+/* code preview, command palette, shortcuts */
+let curScript = '';
+function closeModals(){ document.querySelectorAll('.modalov.on').forEach(m => m.classList.remove('on')); }
+function openCode(s){
+  curScript = s.script || '';
+  $('codeTitle').textContent = s.title || 'Скрипт';
+  const long = curScript.length > 8000;
+  $('codePre').textContent = curScript ? curScript.slice(0, 8000) + (long ? '\n… (показаны первые 8000 символов, Copy копирует весь код)' : '') : 'В ответе нет кода этого скрипта.';
+  $('codeModal').classList.add('on');
+}
+$('codeCopy').addEventListener('click', () => curScript ? copyText(curScript, 'Скрипт скопирован!') : toast('Нет кода', true));
+const pal = { sel:0, items:[] };
+function palRender(){
+  const q = $('palQ').value.trim().toLowerCase(), box = $('palList'); box.replaceChildren();
+  pal.items = navBtns().filter(b => b.lastChild.textContent.toLowerCase().includes(q)); pal.sel = 0;
+  pal.items.forEach((b, i) => {
+    const e = document.createElement('button'); e.className = 'pal-item' + (i === 0 ? ' sel' : '');
+    e.textContent = b.firstElementChild.textContent + '  ' + b.lastChild.textContent;
+    e.addEventListener('click', () => { closeModals(); switchPage(b.dataset.p); }); box.appendChild(e);
+  });
+}
+function palMove(d){
+  const els = $('palList').children; if(!els.length) return;
+  els[pal.sel].classList.remove('sel'); pal.sel = (pal.sel + d + els.length) % els.length; els[pal.sel].classList.add('sel');
+}
+$('palQ').addEventListener('input', palRender);
+$('palQ').addEventListener('keydown', e => {
+  if(e.key === 'ArrowDown'){ e.preventDefault(); palMove(1); }
+  else if(e.key === 'ArrowUp'){ e.preventDefault(); palMove(-1); }
+  else if(e.key === 'Enter' && pal.items[pal.sel]){ closeModals(); switchPage(pal.items[pal.sel].dataset.p); }
+});
+document.addEventListener('keydown', e => {
+  if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k'){ e.preventDefault(); $('pal').classList.add('on'); $('palQ').value = ''; palRender(); setTimeout(() => $('palQ').focus(), 40); }
+  else if(e.key === 'Escape') closeModals();
+  else if(e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){ e.preventDefault(); switchPage('scripts'); $('hubQ').focus(); }
+});
+
+document.addEventListener('pointermove', e => {
+  const g = e.target.closest && e.target.closest('.glass'); if(!g) return;
+  const r = g.getBoundingClientRect(); g.style.setProperty('--mx', (e.clientX - r.left) + 'px'); g.style.setProperty('--my', (e.clientY - r.top) + 'px');
+});
+window.addEventListener('resize', moveThumb);
+moveThumb();
+</script>
 </body>
 </html>
+
